@@ -1,7 +1,7 @@
 # QvodPlayer 
-粉丝群：1135270861
+快播播放器网站复古版
 
-本项目基于电脑软件快播复古而来
+粉丝群：1135270861
 
 <img src="https://r2.uploads.tw/2026/12/JBYUQd3Wi5.webp" alt="D7BA5411F199925AEA4FFEABDFCF37C0">
 
