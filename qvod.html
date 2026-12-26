@@ -277,25 +277,25 @@
     <div class="qv-tools">
       <button class="qv-b qv-tool qv-tool-0" id="qv-add" title="添加"></button>
       <button class="qv-b qv-tool qv-tool-1" id="qv-remove" title="删除"></button>
-      <div class="qv-popup" id="qv-remove-menu" style="bottom:24px;top:auto;right:225px;left:auto;">
+      <div class="qv-popup" id="qv-remove-menu">
         <div class="qv-menu-item" data-rm="sel">选中的文件</div>
         <div class="qv-menu-item" data-rm="bad">错误的文件</div>
         <div class="qv-menu-sep"></div>
         <div class="qv-menu-item" data-rm="all">全部删除</div>
       </div>
       <button class="qv-b qv-tool qv-tool-2" id="qv-listbtn2" title="列表"></button>
-      <div class="qv-popup" id="qv-sort-menu" style="bottom:24px;top:auto;right:188px;left:auto;">
+      <div class="qv-popup" id="qv-sort-menu">
         <div class="qv-menu-item" data-sort="asc">按名称升序</div>
         <div class="qv-menu-item" data-sort="desc">按名称降序</div>
         <div class="qv-menu-item" data-sort="shuffle">随机打乱</div>
       </div>
       <button class="qv-b qv-tool qv-tool-3" id="qv-sortbtn" title="排序"></button>
-      <div class="qv-popup" id="qv-sortby-menu" style="bottom:24px;top:auto;right:151px;left:auto;">
+      <div class="qv-popup" id="qv-sortby-menu">
         <div class="qv-menu-item" data-sortby="name">按文件名</div>
         <div class="qv-menu-item" data-sortby="time">按时间</div>
       </div>
       <button class="qv-b qv-tool qv-tool-4" id="qv-modebtn" title="模式"></button>
-      <div class="qv-popup" id="qv-mode-menu" style="bottom:24px;top:auto;right:114px;left:auto;">
+      <div class="qv-popup" id="qv-mode-menu">
         <div class="qv-menu-item" data-mode="one">单曲播放</div>
         <div class="qv-menu-item" data-mode="loop">单曲循环</div>
         <div class="qv-menu-item" data-mode="seq">顺序播放</div>
@@ -492,6 +492,21 @@
     [].slice.call(document.querySelectorAll('.qv-popup')).forEach(function(p){p.style.display='none';});
     [].slice.call(document.querySelectorAll('.menubar-title')).forEach(function(x){x.classList.remove('open');});
   });
+  /* 列表工具栏弹出菜单：贴着对应按钮的左缘、在按钮上方弹出 */
+  var toolMenus=['qv-remove-menu','qv-sort-menu','qv-sortby-menu','qv-mode-menu'].map(function(id){ return document.getElementById(id); });
+  function openToolMenu(btn,menu){
+    var open=menu.style.display==='block';
+    toolMenus.forEach(function(m){ m.style.display='none'; });
+    if(!open){
+      menu.style.top='auto'; menu.style.bottom='24px';
+      menu.style.visibility='hidden'; menu.style.display='block';
+      var tools=btn.parentElement, left=btn.offsetLeft;
+      if(left+menu.offsetWidth>tools.clientWidth-1) left=tools.clientWidth-menu.offsetWidth-1;
+      if(left<0)left=0;
+      menu.style.left=left+'px'; menu.style.right='auto';
+      menu.style.visibility='';
+    }
+  }
   /* 打开本地文件：加入播放列表并播放 */
   var fileInput=document.getElementById('qv-file-input');
   var userFiles=[];
@@ -540,8 +555,7 @@
     var byNameAsc=true;
     sortBtn.addEventListener('click',function(e){
       e.stopPropagation();
-      var open=sortMenu.style.display==='block';
-      sortMenu.style.display=open?'none':'block';
+      openToolMenu(sortBtn,sortMenu);
     });
     document.addEventListener('click',function(){ sortMenu.style.display='none'; });
     function renumber(){
@@ -688,8 +702,7 @@
     modeBtn.addEventListener('click',function(e){
       e.stopPropagation();
       refresh();
-      var open=modeMenu.style.display==='block';
-      modeMenu.style.display=open?'none':'block';
+      openToolMenu(modeBtn,modeMenu);
     });
     document.addEventListener('click',function(){ modeMenu.style.display='none'; });
     opts.forEach(function(o){
@@ -739,8 +752,7 @@
     var removeBtn=document.getElementById('qv-remove'), removeMenu=document.getElementById('qv-remove-menu');
     removeBtn.addEventListener('click',function(e){
       e.stopPropagation();
-      var open=removeMenu.style.display==='block';
-      removeMenu.style.display=open?'none':'block';
+      openToolMenu(removeBtn,removeMenu);
     });
     document.addEventListener('click',function(){ removeMenu.style.display='none'; });
 
@@ -790,8 +802,7 @@
     var listBtn=document.getElementById('qv-listbtn2'), sortMenu=document.getElementById('qv-sort-menu');
     listBtn.addEventListener('click',function(e){
       e.stopPropagation();
-      var open=sortMenu.style.display==='block';
-      sortMenu.style.display=open?'none':'block';
+      openToolMenu(listBtn,sortMenu);
     });
     document.addEventListener('click',function(){ sortMenu.style.display='none'; });
     [].slice.call(sortMenu.querySelectorAll('[data-sort]')).forEach(function(b){
