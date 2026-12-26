@@ -1,7 +1,12 @@
 # QvodPlayer 
+粉丝群：1135270861
+
+本项目基于电脑软件快播复古而来
+
 <img src="https://r2.uploads.tw/2026/12/JBYUQd3Wi5.webp" alt="D7BA5411F199925AEA4FFEABDFCF37C0">
 
 <img src="https://r2.uploads.tw/2026/12/aSbsNKjkBM.webp" alt="A0CFBE24EB6436902711713CA72EA6B4">
+
 ## 播放核心
 
 视频/音频播放、暂停（按钮 + 空格键）、停止；播放/暂停图标和标题状态切换
