@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>快播</title>
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;overflow:hidden;background:#000;}
+  body{
+    font:12px/14px "宋体",SimSun,Tahoma,sans-serif;
+    color:#c9c9c9;user-select:none;-webkit-user-select:none;
+  }
+  button{font-family:inherit;outline:none;background-image:none;border:0;border-radius:0;color:inherit;}
+  img{-webkit-user-drag:none;}
+  :root{--cur-link:pointer;--cur-arrow:default;--ui-font:Tahoma,sans-serif;--ui-size:12px;}
+
+  .qvod{pointer-events:auto;-webkit-user-select:none;user-select:none;color:#c9c9c9;font:12px/14px "宋体",SimSun,inherit;background:#000;outline:none;position:absolute;overflow:hidden;inset:0;}
+
+  /* ===== 9-slice 皮肤边框 ===== */
+  .qv-f{background-repeat:no-repeat;position:absolute;pointer-events:none;}
+  .qv-tl{background-image:url(assets/site/desktop/qvod/topleft.png);width:5px;height:5px;top:0;left:0}
+  .qv-tl1{background-image:url(assets/site/desktop/qvod/topleft1.png);width:58px;height:5px;top:0;left:5px}
+  .qv-t{background:url(assets/site/desktop/qvod/top.png) repeat-x;height:5px;top:0;left:63px;right:63px}
+  .qv-tr1{background-image:url(assets/site/desktop/qvod/topright1.png);width:58px;height:5px;top:0;right:5px}
+  .qv-tr{background-image:url(assets/site/desktop/qvod/topright.png);width:5px;height:5px;top:0;right:0}
+  .qv-l1{background-image:url(assets/site/desktop/qvod/left1.png);width:3px;height:62px;top:5px;left:0}
+  .qv-l{background:url(assets/site/desktop/qvod/left.png) repeat-y;width:2px;top:67px;bottom:48px;left:0}
+  .qv-bl1{background-image:url(assets/site/desktop/qvod/bleft1.png);width:3px;height:43px;bottom:5px;left:0}
+  .qv-r1{background-image:url(assets/site/desktop/qvod/right1.png);width:3px;height:62px;top:5px;right:0}
+  .qv-r{background:url(assets/site/desktop/qvod/right.png) repeat-y;width:2px;top:67px;bottom:47px;right:0}
+  .qv-br1{background-image:url(assets/site/desktop/qvod/bright1.png);width:3px;height:43px;bottom:4px;right:0}
+  .qv-bm{background:url(assets/site/desktop/qvod/bottom.png) repeat-x;height:5px;bottom:0;left:4px;right:4px}
+  .qv-bl{background-image:url(assets/site/desktop/qvod/bottomleft.png);width:5px;height:5px;bottom:0;left:0}
+  .qv-br{background-image:url(assets/site/desktop/qvod/bottomright.png);width:5px;height:5px;bottom:0;right:0}
+
+  /* ===== 标题条 ===== */
+  .qv-cap{background:url(assets/site/desktop/qvod/caption.png) repeat-x;height:34px;position:absolute;top:5px;left:3px;right:3px}
+  .qv-logo{background:url(assets/site/desktop/qvod/icon.png);width:58px;height:17px;position:absolute;top:7px;left:14px}
+  .qvod .qv-b{min-width:0;min-height:0;box-shadow:none;cursor:pointer;background:no-repeat;outline:none;padding:0;display:block;position:absolute}
+  .qvod .qv-b:not(:disabled):hover{background-position:calc(var(--w) * -1) 0}
+  .qvod .qv-b:not(:disabled):active{background-position:calc(var(--w) * -2) 0}
+  .qvod .qv-close{--w:22px;background-image:url(assets/site/desktop/qvod/close.png);width:22px;height:23px;top:-3px;right:4px}
+  .qvod .qv-max{--w:22px;background-image:url(assets/site/desktop/qvod/max.png);width:22px;height:23px;top:-3px;right:27px}
+  .qvod .qv-min{--w:22px;background-image:url(assets/site/desktop/qvod/min.png);width:22px;height:23px;top:-3px;right:50px}
+  .qvod .qv-kw{--w:26px;background-image:url(assets/site/desktop/qvod/kw.png);width:26px;height:26px;top:3px;right:87px}
+  .qvod .qv-mtk{--w:141px;color:#c9c9c9;width:141px;height:36px;font:inherit;text-align:left;background-image:url(assets/site/desktop/qvod/mtk.png);padding:12px 0 0 55px;top:-3px;right:123px}
+
+  /* ===== 菜单栏 ===== */
+  .qv-menu{background:url(assets/site/desktop/qvod/menu.png) repeat-x;height:21px;position:absolute;top:6px;left:81px;right:262px;display:flex;align-items:center;z-index:5}
+  .qv-menu .menubar{display:flex;align-items:center;height:21px;padding:0;margin:0;list-style:none}
+  .qv-menu .menubar li{position:relative}
+  .qv-menu .menubar-title{color:#c9c9c9;padding:3px 5px 2px;cursor:pointer}
+  .qv-menu .menubar-title:hover,.qv-menu .menubar-title.open{color:#c9c9c9;background:#303946}
+  .qv-popup{
+    position:absolute;top:100%;left:0;min-width:120px;padding:2px;display:none;z-index:99;
+    background:#f6f5f2;border:1px solid #8a8a8a;box-shadow:2px 2px 4px rgba(0,0,0,.45);
+    font-family:var(--ui-font);font-size:12px;color:#000;
+  }
+  .qv-menu-item{display:block;width:100%;padding:3px 18px 3px 20px;text-align:left;color:#1a1a1a;font-size:12px;white-space:nowrap;cursor:pointer}
+  .qv-sub{position:absolute;left:100%;top:-3px;display:none;z-index:300;background:#f6f5f2;border:1px solid #8a8a8a;box-shadow:2px 2px 4px rgba(0,0,0,.45);min-width:110px;}
+  .qv-menu-item[data-submenu]{position:relative;background:transparent;color:#1a1a1a;}
+  .qv-menu-item[data-submenu]:hover>.qv-sub{display:block!important;}
+  .qv-menu-item:hover{background:#c0281a;color:#fff;}
+  .qv-menu-item.is-disabled{color:#9a9a9a;}
+  .qv-menu-item.is-disabled:hover{background:transparent;color:#9a9a9a;}
+  .qv-menu-sep{height:1px;margin:3px 6px;background:#c8c8c8;}
+
+  /* ===== 视频区 ===== */
+  .qv-video{background:#000;position:absolute;overflow:hidden;left:3px;top:39px;right:237px;bottom:67px}
+  .qv-video video{object-fit:contain;width:100%;height:100%}
+  .qv-cube{width:122px;height:151px;margin:-76px 0 0 -61px;position:absolute;top:50%;left:50%;background:url(assets/site/desktop/qvod/logo.png) no-repeat;pointer-events:none}
+  .qv-cube.is-hidden{display:none}
+
+  /* ===== 状态栏 ===== */
+  .qv-info{white-space:nowrap;color:#9e9e9e;background:url(assets/site/desktop/qvod/info.png) repeat-x;align-items:center;height:23px;display:flex;position:absolute;overflow:hidden;left:3px;right:237px;bottom:44px}
+  .qv-info-state{flex-shrink:0;padding-left:10px}
+  .qv-info-name{color:#fff;text-overflow:ellipsis;flex:1;min-width:0;margin-left:8px;overflow:hidden}
+  .qv-info-time{flex-shrink:0;padding:0 10px}
+
+  /* ===== 分隔条 ===== */
+  .qv-split{width:4px;min-width:0;height:48px;min-height:0;cursor:col-resize;background:url(assets/site/desktop/qvod/listsplit.png) 50%/1px 48px no-repeat;padding:0;position:absolute;right:233px;top:39px;bottom:48px;z-index:6}
+
+  /* ===== 右侧列表面板 ===== */
+  .qv-list{background:#1f2027;position:absolute;right:3px;top:39px;width:233px;bottom:48px;z-index:1}
+  .qv-tabs{background:url(assets/site/desktop/qvod/tabs_fill.png) repeat-x;height:23px;display:flex;position:absolute;top:0;left:2px;right:0}
+  .qvod .qv-tab{color:#c9c9c9;min-width:0;height:23px;min-height:0;font:inherit;cursor:pointer;background:0 0;flex:1;padding:0}
+  .qvod .qv-tab.on{color:#fff;background:url(assets/site/desktop/qvod/tabs_mid.png) 0 0/100% 100%}
+  .qv-rows{scrollbar-color:#3a3d44 #16171b;background:#0b0b0b;outline:none;position:absolute;top:23px;left:2px;right:0;bottom:44px;overflow:hidden auto}
+  .qv-row{white-space:nowrap;color:#9a9a9a;gap:4px;height:18px;padding:0 4px;line-height:18px;display:flex;cursor:pointer}
+  .qv-row.cur{color:#e0e0e0}
+  .qv-row.sel{color:#fff;background:#1d1d1d}
+  .qv-row-n{flex-shrink:0}
+  .qv-row-t{text-overflow:ellipsis;overflow:hidden}
+  .qv-rows .qv-note{padding:8px 10px;color:#6f6f6f;font-size:11px;line-height:1.6;}
+  .qv-tools{background:url(assets/site/desktop/qvod/tab1.png) repeat-x;height:22px;position:absolute;bottom:22px;left:0;right:0;z-index:2}
+  .qvod .qv-tool{--w:37px;background-image:url(assets/site/desktop/qvod/playlist_toolbar.png);width:37px;height:20px;top:1px}
+  .qvod .qv-tool-0{left:0;background-position:0 0!important}
+  .qvod .qv-tool-1{left:37px;background-position:-37px 0!important}
+  .qvod .qv-tool-2{left:74px;background-position:-74px 0!important}
+  .qvod .qv-tool-3{left:111px;background-position:-111px 0!important}
+  .qvod .qv-tool-4{left:148px;background-position:-148px 0!important}
+  .qv-search{background:url(assets/site/desktop/qvod/tabs_search_left.png) no-repeat,url(assets/site/desktop/qvod/tabs_search_fill.png) repeat-x;height:22px;position:absolute;bottom:0;left:0;right:0;z-index:2}
+  .qvod .qv-search input{color:#8d8f91;height:14px;font:inherit;background:#1a1e22;border:0;padding:0 2px;position:absolute;top:4px;left:8px;right:34px;outline:none}
+  .qvod .qv-search-go{--w:28px;background-image:url(assets/site/desktop/qvod/search_botton.png);width:28px;height:22px;top:0;right:0}
+
+  /* ===== 底部控制条 ===== */
+  .qv-ctrl{background:url(assets/site/desktop/qvod/back.png) repeat-x;height:39px;position:absolute;left:2px;right:237px;bottom:5px;z-index:2}
+  .qvod.ctrl-wide .qv-ctrl{right:2px}
+  .qvod.ctrl-wide .qv-ctrl:before{display:none}
+  .qvod.ctrl-wide .qv-ctrl-l,.qvod.ctrl-wide .qv-ctrl-r{display:none}
+  /* 控制条全宽时：进度条拉伸到静音钮，分隔线按新宽度右移 */
+  .qvod.ctrl-wide .qv-progress{right:216px}
+  .qvod.ctrl-wide .qv-line-1{right:212px}
+  .qvod.ctrl-wide .qv-line-2{right:103px}
+  .qv-ctrl:before{content:"";background:url(assets/site/desktop/qvod/backmid.png) repeat-x;height:1px;position:absolute;top:0;left:258px;right:258px}
+  .qv-ctrl-l,.qv-ctrl-r{width:258px;height:1px;position:absolute;top:0}
+  .qv-ctrl-l{background:url(assets/site/desktop/qvod/backleft.png);left:0}
+  .qv-ctrl-r{background:url(assets/site/desktop/qvod/backright.png);right:0}
+  .qv-line{background:url(assets/site/desktop/qvod/bgline.png);width:2px;height:38px;position:absolute;top:1px}
+  .qv-line-1{right:216px}
+  .qv-line-2{right:107px}
+  .qv-line-3{left:192px}
+  .qvod .qv-play{--w:38px;background-image:url(assets/site/desktop/qvod/play.png);width:38px;height:38px;top:1px;left:12px}
+  .qvod .qv-play.pause{background-image:url(assets/site/desktop/qvod/pause.png)}
+  .qvod .qv-stop,.qvod .qv-pre,.qvod .qv-next,.qvod .qv-open{--w:32px;width:32px;height:32px;top:3px}
+  .qvod .qv-stop{background-image:url(assets/site/desktop/qvod/stop.png);left:53px}
+  .qvod .qv-pre{background-image:url(assets/site/desktop/qvod/pre.png);left:87px}
+  .qvod .qv-next{background-image:url(assets/site/desktop/qvod/next.png);left:121px}
+  .qvod .qv-open{background-image:url(assets/site/desktop/qvod/open.png);left:153px}
+  .qv-progress{height:9px;cursor:pointer;background:url(assets/site/desktop/qvod/progress.png) repeat-x;position:absolute;top:14px;left:207px;right:235px}
+  .qv-progress-fill{background:url(assets/site/desktop/qvod/processp.png) repeat-x;height:9px;position:absolute;top:0;left:0}
+  .qv-progress-thumb{background:url(assets/site/desktop/qvod/progress_thumb.png);width:12px;height:9px;position:absolute;top:0}
+  .qv-progress:hover .qv-progress-thumb{background-position:-12px 0}
+  .qvod .qv-mute{--w:12px;background-image:url(assets/site/desktop/qvod/mute.png);width:12px;height:12px;top:13px;right:186px}
+  .qvod .qv-mute.on{background-image:url(assets/site/desktop/qvod/mute2.png)}
+  .qv-volume{width:55px;height:5px;cursor:pointer;background:url(assets/site/desktop/qvod/volume.png);position:absolute;top:17px;right:124px}
+  .qv-volume-fill{background:url(assets/site/desktop/qvod/volumep.png);height:5px;position:absolute;top:0;left:0}
+  .qv-volume-thumb{background:url(assets/site/desktop/qvod/volumeb.png);width:12px;height:5px;position:absolute;top:0}
+  .qv-volume:hover .qv-volume-thumb{background-position:-12px 0}
+  .qvod .qv-listbtn{--w:67px;color:#c9c9c9;width:67px;height:14px;font:inherit;text-align:left;background-image:url(assets/site/desktop/qvod/listbutton.png);padding:0 0 0 13px;line-height:14px;top:13px;right:10px}
+  .qvod .qv-listbtn.on{background-image:url(assets/site/desktop/qvod/listbutton2.png)}
+
+  .qv-row-bad{color:#b05548;}
+  .qvod .qv-row-bad:hover{background:#c0281a;color:#fff;}
+  /* 滚动条 */
+  ::-webkit-scrollbar{width:12px;}
+  ::-webkit-scrollbar-track{background:#16171b;}
+  ::-webkit-scrollbar-thumb{background:#3a3d44;border:1px solid #16171b;}
+
+  /* 关于快播对话框（XP Luna 皮肤，与主站窗口同款） */
+  .qv-about{position:absolute;inset:0;z-index:1000;display:none;align-items:center;justify-content:center}
+  .qv-about.open{display:flex}
+  .qv-about-win{width:380px;border:3px solid #0831d6;border-radius:8px 8px 3px 3px;box-shadow:4px 4px 10px rgba(0,0,0,.5);background:#ece9d8;font-family:Tahoma,sans-serif}
+  .qv-about-bar{height:29px;background:url(luna/caption.png) 0 0/100% 100%;display:flex;align-items:center;padding:0 4px 0 7px}
+  .qv-about-bar span{color:#fff;font-weight:bold;font-size:12px;text-shadow:1px 1px 1px #0b3bd6;flex:1}
+  .qv-about-x{width:21px;height:21px;border:0;padding:0;background:url(luna/caption/close-active-normal.png) 0 0/21px 21px no-repeat;cursor:pointer}
+  .qv-about-x:hover{background-image:url(luna/caption/close-active-hot.png)}
+  .qv-about-x:active{background-image:url(luna/caption/close-active-pressed.png)}
+  .qv-about-body{display:flex;gap:12px;padding:16px 14px 8px}
+  .qv-about-logo{flex-shrink:0;width:32px;height:32px;background:url(.//icons/qvod_32.png) no-repeat;position:relative}
+  .qv-about-logo:before{content:none}
+  .qv-about-text{color:#000;font-size:12px;line-height:1.7}
+  .qv-about-text p{margin:0 0 6px}
+  .qv-about-foot{padding:6px 14px 14px;text-align:right}
+  .qv-about-ok{min-width:80px;padding:3px 14px;font:12px Tahoma,sans-serif;color:#000;border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fefefe,#f0efe2 45%,#e6e3d1);cursor:pointer}
+  .qv-about-ok:hover{box-shadow:inset 0 0 0 2px #f8b76a}
+
+  .is-hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="qvod qvod-app ctrl-wide" id="qvod-app">
+  <input type="file" id="qv-file-input" accept="video/*,audio/*,.mkv,.flv,.rmvb,.rm,.avi,.wmv,.mov,.m4v,.ts,.3gp,.ogg,.webm" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;">
+  <!-- 皮肤边框 -->
+  <i class="qv-f qv-tl"></i><i class="qv-f qv-tl1"></i><i class="qv-f qv-t"></i><i class="qv-f qv-tr1"></i><i class="qv-f qv-tr"></i>
+  <i class="qv-f qv-l1"></i><i class="qv-f qv-l"></i><i class="qv-f qv-bl1"></i>
+  <i class="qv-f qv-r1"></i><i class="qv-f qv-r"></i><i class="qv-f qv-br1"></i>
+  <i class="qv-f qv-bm"></i><i class="qv-f qv-bl"></i><i class="qv-f qv-br"></i>
+
+  <!-- 标题条 -->
+  <div class="qv-cap">
+    <div class="qv-logo"></div>
+    <nav class="qv-menu">
+      <ul class="menubar">
+        <li><span class="menubar-title" data-menu>文件(F)</span>
+          <div class="qv-popup" style="min-width:170px;">
+            <button class="qv-menu-item" data-act="open-local">打开本地文件(O)...<span style="float:right;color:#888;">Ctrl+O</span></button>
+            <button class="qv-menu-item" data-act="open-url">打开网络文件(U)...<span style="float:right;color:#888;">Ctrl+U</span></button>
+            <button class="qv-menu-item is-disabled">打开碟片/DVD(D)</button>
+            <button class="qv-menu-item is-disabled">打开设备(E)</button>
+            <button class="qv-menu-item is-disabled">打开BT种子...</button>
+            <button class="qv-menu-item is-disabled">打开微视频地址...</button>
+            <div class="qv-menu-sep"></div>
+            <button class="qv-menu-item" data-act="toggle-list">√ 播放列表</button>
+            <div class="qv-menu-sep"></div>
+            <button class="qv-menu-item" data-act="exit">退出(X)</button>
+          </div>
+        </li>
+        <li><span class="menubar-title" data-menu>播放(P)</span>
+          <div class="qv-popup" style="min-width:170px;">
+            <button class="qv-menu-item" data-act="play">播放/暂停(P)<span style="float:right;color:#888;">Space</span></button>
+            <button class="qv-menu-item" data-act="stop">停止(S)</button>
+            <div class="qv-menu-sep"></div>
+            <button class="qv-menu-item" data-act="goto">转到(G)...<span style="float:right;color:#888;">Ctrl+G</span></button>
+            <button class="qv-menu-item" data-act="prev">上一个(V)</button>
+            <button class="qv-menu-item" data-act="next">下一个(N)</button>
+            <div class="qv-menu-sep"></div>
+            <button class="qv-menu-item" data-act="faster">加速播放(A)</button>
+            <button class="qv-menu-item" data-act="slower">减速播放(D)</button>
+            <button class="qv-menu-item is-disabled" data-act="normal" id="qv-rate-restore">恢复播放(R)</button>
+            <div class="qv-menu-sep"></div>
+            <div class="qv-menu-item" data-submenu="mode">播放模式<span style="float:right;color:#888;">▶</span>
+              <span class="qv-sub qv-popup" style="min-width:110px;">
+                <div class="qv-menu-item" data-act="mode-one">单曲播放</div>
+                <div class="qv-menu-item" data-act="mode-loop">单曲循环</div>
+                <div class="qv-menu-item" data-act="mode-seq">顺序播放</div>
+                <div class="qv-menu-item" data-act="mode-listloop">循环播放</div>
+                <div class="qv-menu-item" data-act="mode-shuffle">随机播放</div>
+              </span>
+            </div>
+            <button class="qv-menu-item" data-act="fullscreen">全屏(F)<span style="float:right;color:#888;">Alt+Enter</span></button>
+            <div class="qv-menu-sep"></div>
+            <button class="qv-menu-item" data-act="vol-up">升高音量<span style="float:right;color:#888;">↑</span></button>
+            <button class="qv-menu-item" data-act="vol-down">降低音量<span style="float:right;color:#888;">↓</span></button>
+            <button class="qv-menu-item" data-act="mute">静音(M)</button>
+          </div>
+        </li>
+        <li><span class="menubar-title" data-menu>DVD导航(D)</span>
+          <div class="qv-popup"><button class="qv-menu-item is-disabled">根菜单(R)</button></div>
+        </li>
+      
+        </li>
+        <li><span class="menubar-title" data-menu>帮助(H)</span>
+          <div class="qv-popup"><button class="qv-menu-item" data-act="about">关于快播(A)...</button></div>
+        </li>
+      </ul>
+    </nav>
+    <button class="qv-b qv-mtk" id="qv-library">我的媒体库</button>
+    <button class="qv-b qv-kw" title="快播小人"></button>
+    <button class="qv-b qv-min" id="qv-min" title="最小化"></button>
+    <button class="qv-b qv-max" id="qv-max" title="最大化"></button>
+    <button class="qv-b qv-close" id="qv-close" title="关闭"></button>
+  </div>
+
+  <!-- 视频区 -->
+  <div class="qv-video">
+    <video id="qv-video-el" preload="auto"></video>
+    <div class="qv-cube" id="qv-cube"></div>
+  </div>
+
+  <!-- 状态栏 -->
+  <div class="qv-info">
+    <span class="qv-info-state" id="qv-state">准备就绪</span>
+    <span class="qv-info-name" id="qv-name"></span>
+    <span class="qv-info-time" id="qv-time"></span>
+  </div>
+
+  <!-- 分隔条 -->
+  <div class="qv-split" id="qv-split"></div>
+
+  <!-- 右侧列表面板 -->
+  <div class="qv-list" id="qv-list-panel">
+    <div class="qv-tabs">
+      <button class="qv-tab" data-tab="net">网络任务</button>
+      <button class="qv-tab on" data-tab="list">播放列表</button>
+      <button class="qv-tab" data-tab="sub">频道订阅</button>
+    </div>
+    <div class="qv-rows" id="qv-rows">
+      <div data-panel="list">
+        <div class="qv-row cur" data-src="assets/site/desktop/qvod/huluwa.mp4"><span class="qv-row-n">1.</span><span class="qv-row-t">葫芦娃_七色葫芦</span></div>
+        
+      </div>
+      <div data-panel="net" class="is-hidden"><div class="qv-note">当前没有进行中的网络任务。</div></div>
+      <div data-panel="sub" class="is-hidden"><div class="qv-note">还没有订阅任何频道。</div></div>
+    </div>
+    <div class="qv-tools">
+      <button class="qv-b qv-tool qv-tool-0" id="qv-add" title="添加"></button>
+      <button class="qv-b qv-tool qv-tool-1" id="qv-remove" title="删除"></button>
+      <div class="qv-popup" id="qv-remove-menu" style="bottom:24px;top:auto;right:225px;left:auto;">
+        <div class="qv-menu-item" data-rm="sel">选中的文件</div>
+        <div class="qv-menu-item" data-rm="bad">错误的文件</div>
+        <div class="qv-menu-sep"></div>
+        <div class="qv-menu-item" data-rm="all">全部删除</div>
+      </div>
+      <button class="qv-b qv-tool qv-tool-2" id="qv-listbtn2" title="列表"></button>
+      <div class="qv-popup" id="qv-sort-menu" style="bottom:24px;top:auto;right:188px;left:auto;">
+        <div class="qv-menu-item" data-sort="asc">按名称升序</div>
+        <div class="qv-menu-item" data-sort="desc">按名称降序</div>
+        <div class="qv-menu-item" data-sort="shuffle">随机打乱</div>
+      </div>
+      <button class="qv-b qv-tool qv-tool-3" id="qv-sortbtn" title="排序"></button>
+      <div class="qv-popup" id="qv-sortby-menu" style="bottom:24px;top:auto;right:151px;left:auto;">
+        <div class="qv-menu-item" data-sortby="name">按文件名</div>
+        <div class="qv-menu-item" data-sortby="time">按时间</div>
+      </div>
+      <button class="qv-b qv-tool qv-tool-4" id="qv-modebtn" title="模式"></button>
+      <div class="qv-popup" id="qv-mode-menu" style="bottom:24px;top:auto;right:114px;left:auto;">
+        <div class="qv-menu-item" data-mode="one">单曲播放</div>
+        <div class="qv-menu-item" data-mode="loop">单曲循环</div>
+        <div class="qv-menu-item" data-mode="seq">顺序播放</div>
+        <div class="qv-menu-item" data-mode="listloop">循环播放</div>
+        <div class="qv-menu-item" data-mode="shuffle">随机播放</div>
+      </div>
+    </div>
+    <div class="qv-search"><input type="text" id="qv-search-input" aria-label="搜索"><button class="qv-b qv-search-go" id="qv-search-go" title="搜索"></button></div>
+  </div>
+
+  <!-- 底部控制条 -->
+  <div class="qv-ctrl">
+    <i class="qv-ctrl-l"></i><i class="qv-ctrl-r"></i>
+    <button class="qv-b qv-play" id="qv-play" title="播放"></button>
+    <button class="qv-b qv-stop" id="qv-stop" title="停止"></button>
+    <button class="qv-b qv-pre" id="qv-prev" title="上一个"></button>
+    <button class="qv-b qv-next" id="qv-next" title="下一个"></button>
+    <button class="qv-b qv-open" id="qv-open" title="打开"></button>
+    <i class="qv-line qv-line-3"></i>
+    <div class="qv-progress" id="qv-seek">
+      <div class="qv-progress-fill" id="qv-seek-fill"></div>
+      <div class="qv-progress-thumb" id="qv-seek-thumb"></div>
+    </div>
+    <i class="qv-line qv-line-1"></i>
+    <button class="qv-b qv-mute" id="qv-mute" title="静音"></button>
+    <i class="qv-line qv-line-2"></i>
+    <div class="qv-volume" id="qv-vol-track">
+      <div class="qv-volume-fill" id="qv-vol-fill"></div>
+      <div class="qv-volume-thumb" id="qv-vol-thumb"></div>
+    </div>
+    <button class="qv-b qv-listbtn on" id="qv-list-toggle">播放列表</button>
+  </div>
+</div>
+
+<!-- 关于快播对话框 -->
+<div class="qv-about" id="qv-about">
+  <div class="qv-about-win">
+    <div class="qv-about-bar"><span>关于Qvod Player</span><button class="qv-about-x" id="qv-about-close" title="关闭"></button></div>
+    <div class="qv-about-body">
+      <div class="qv-about-logo"></div>
+      <div class="qv-about-text">
+        <p>Qvod Player 版本 beta 0.001</p>
+        <p>这只是出于怀旧目的的桌面模拟，不具备任何真实的功能，没有任何实际功能。</p>      
+        <p>By Sakura</p>
+
+      </div>
+    </div>
+    <div class="qv-about-foot"><button class="qv-about-ok" id="qv-about-ok">确定(O)</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var video=document.getElementById('qv-video-el');
+  var cube=document.getElementById('qv-cube');
+  var stateEl=document.getElementById('qv-state'), nameEl=document.getElementById('qv-name'), timeEl=document.getElementById('qv-time');
+  var playBtn=document.getElementById('qv-play');
+  var fill=document.getElementById('qv-seek-fill'), thumb=document.getElementById('qv-seek-thumb');
+  var seek=document.getElementById('qv-seek');
+  var items=[].slice.call(document.querySelectorAll('.qv-row'));
+  var current=0;
+
+  function fmt(s){
+    if(!isFinite(s)||s<0)s=0;
+    s=Math.floor(s);
+    var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+    var p=function(n){return (n<10?'0':'')+n;};
+    return p(h)+':'+p(m)+':'+p(x);
+  }
+
+  function loadItem(i,autoplay){
+    current=(i+items.length)%items.length;
+    var it=items[current],src=it.getAttribute('data-src');
+    items.forEach(function(x){x.classList.remove('cur','sel');});
+    it.classList.add('cur','sel');
+    nameEl.textContent=it.querySelector('.qv-row-t').textContent;
+    cube.classList.add('is-hidden');
+    video.src=src; video.volume=vol; video.muted=muted;
+    stateEl.textContent='正在连接: '+it.querySelector('.qv-row-t').textContent;
+    if(autoplay!==false)video.play().catch(function(){ stateEl.textContent='打开失败('+src+')'; });
+  }
+
+  function setPlayingUI(playing){
+    playBtn.classList.toggle('pause',playing);
+    playBtn.title=playing?'暂停':'播放';
+  }
+
+  var dragging=null;
+  function bindBar(bar,cb){
+    function at(e){
+      var r=bar.getBoundingClientRect();
+      var x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+      return Math.max(0,Math.min(1,x/r.width));
+    }
+    function move(e){ if(!dragging)return; cb(at(e),dragging); e.preventDefault(); }
+    function up(){ dragging=null; }
+    bar.addEventListener('pointerdown',function(e){ dragging=bar; cb(at(e),bar); bar.setPointerCapture&&bar.setPointerCapture(e.pointerId); });
+    window.addEventListener('pointermove',move);
+    window.addEventListener('pointerup',up);
+  }
+  bindBar(seek,function(t){
+    if(isFinite(video.duration)){ video.currentTime=t*video.duration; }
+    fill.style.width=(t*100)+'%'; thumb.style.left='calc('+t+'*100% - 6px)';
+  });
+
+  var vol=0.7, muted=false;
+  var volTrack=document.getElementById('qv-vol-track'), volFill=document.getElementById('qv-vol-fill'), volThumb=document.getElementById('qv-vol-thumb');
+  var muteBtn=document.getElementById('qv-mute');
+  bindBar(volTrack,function(t){
+    vol=t; muted=false; video.muted=false; video.volume=vol;
+    volFill.style.width=(t*100)+'%'; volThumb.style.left='calc('+t+'*100% - 6px)';
+    muteBtn.classList.toggle('on',muted);
+  });
+  muteBtn.addEventListener('click',function(){
+    muted=!muted; video.muted=muted;
+    this.classList.toggle('on',muted);
+  });
+
+  playBtn.addEventListener('click',function(){
+    if(!video.getAttribute('src')){ loadItem(current); return; }
+    if(video.paused){ video.play().catch(function(){}); } else { video.pause(); }
+  });
+  document.getElementById('qv-stop').addEventListener('click',function(){
+    video.pause();
+    if(video.getAttribute('src'))video.currentTime=0;
+    stateEl.textContent='准备就绪'; setPlayingUI(false);
+  });
+  document.getElementById('qv-prev').addEventListener('click',function(){ loadItem(current-1); });
+  document.getElementById('qv-next').addEventListener('click',function(){ loadItem(current+1); });
+  document.getElementById('qv-open').addEventListener('click',function(){ fileInput.click(); });
+
+  items.forEach(function(it,i){
+    it.addEventListener('click',function(){ if(current===i&&video.getAttribute('src')&&!video.paused)return; loadItem(i); });
+    it.addEventListener('dblclick',function(){ loadItem(i); });
+  });
+
+  video.addEventListener('play',function(){ setPlayingUI(true); cube.classList.add('is-hidden'); stateEl.textContent='播放中'; });
+  video.addEventListener('playing',function(){ stateEl.textContent='播放中'; });
+  video.addEventListener('pause',function(){ setPlayingUI(false); });
+  video.addEventListener('timeupdate',function(){
+    timeEl.textContent=fmt(video.currentTime)+' / '+fmt(video.duration);
+    if(isFinite(video.duration)&&dragging!==seek){
+      var t=video.currentTime/video.duration;
+      fill.style.width=(t*100)+'%'; thumb.style.left='calc('+(t*100)+'% - 6px)';
+    }
+  });
+  video.addEventListener('error',function(){
+    /* 换源时的中止(aborted)不算失败，只有媒体不被支持/解码失败才提示 */
+    var err=video.error;
+    if(!err||err.code===1)return;
+    var cur=items[current]&&items[current].getAttribute('data-src');
+    if(!cur)return;
+    items[current].classList.add('qv-row-bad');
+    if(err.code===4)stateEl.textContent='打开失败: 浏览器不支持该格式 ('+(cur.split('.').pop().split('?')[0].toUpperCase())+')';
+    else stateEl.textContent='打开失败('+cur+')';
+  });
+
+  /* 侧栏页签 */
+  var tabs=[].slice.call(document.querySelectorAll('.qv-tab'));
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){x.classList.remove('on');});
+      t.classList.add('on');
+      var shown=t.getAttribute('data-tab');
+      [].slice.call(document.querySelectorAll('#qv-rows > div')).forEach(function(g){
+        g.classList.toggle('is-hidden',g.getAttribute('data-panel')!==shown);
+      });
+    });
+  });
+
+  /* 播放列表显隐 */
+  var listToggle=document.getElementById('qv-list-toggle'), listPanel=document.getElementById('qv-list-panel'), split=document.getElementById('qv-split');
+  var listMenuItem=document.querySelector('[data-act="toggle-list"]');
+  listToggle.addEventListener('click',function(){
+    var on=listPanel.classList.toggle('is-hidden');
+    split.classList.toggle('is-hidden',on);
+    this.classList.toggle('on',!on);
+    if(listMenuItem)listMenuItem.textContent=on?'    播放列表':'√ 播放列表';
+  });
+
+  /* 顶部菜单 */
+  var titles=[].slice.call(document.querySelectorAll('[data-menu]'));
+  titles.forEach(function(t){
+    t.addEventListener('click',function(e){
+      e.stopPropagation();
+      var li=t.parentElement, pop=li.querySelector('.qv-popup');
+      var open=pop.style.display==='block';
+      [].slice.call(document.querySelectorAll('.qv-popup')).forEach(function(p){p.style.display='none';});
+      [].slice.call(document.querySelectorAll('.menubar-title')).forEach(function(x){x.classList.remove('open');});
+      if(!open){ pop.style.display='block'; t.classList.add('open'); }
+    });
+  });
+  document.addEventListener('click',function(){
+    [].slice.call(document.querySelectorAll('.qv-popup')).forEach(function(p){p.style.display='none';});
+    [].slice.call(document.querySelectorAll('.menubar-title')).forEach(function(x){x.classList.remove('open');});
+  });
+  /* 打开本地文件：加入播放列表并播放 */
+  var fileInput=document.getElementById('qv-file-input');
+  var userFiles=[];
+  function addRow(name,src){
+    var list=document.querySelector('#qv-rows > div[data-panel="list"]');
+    var row=document.createElement('div');
+    row.className='qv-row';
+    row.setAttribute('data-src',src);
+    row.setAttribute('data-added',Date.now());
+    row.innerHTML='<span class="qv-row-n">'+(list.querySelectorAll('.qv-row').length+1)+'. </span><span class="qv-row-t"></span>';
+    row.querySelector('.qv-row-t').textContent=name;
+    list.appendChild(row);
+    items.push(row);
+    bindRow(row,items.length-1);
+    return items.length-1;
+  }
+  function bindRow(row,i){
+    row.addEventListener('click',function(){ if(current===i&&video.getAttribute('src')&&!video.paused)return; loadItem(i); });
+    row.addEventListener('dblclick',function(){ loadItem(i); });
+  }
+  fileInput.addEventListener('change',function(){
+    var f=this.files[0];
+    if(!f)return;
+    var src=URL.createObjectURL(f);
+    var idx=addRow(f.name,src);
+    this.value='';
+    loadItem(idx);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey&&(e.key==='o'||e.key==='O')){ e.preventDefault(); fileInput.click(); }
+    else if(e.ctrlKey&&(e.key==='u'||e.key==='U')){ e.preventDefault(); openUrlItem(); }
+  });
+  function openUrlItem(){
+    var u=window.prompt('打开网络文件，请输入视频地址（http/https）：','');
+    if(u&&/^https?:\/\//i.test(u)){
+      var idx=addRow(u.replace(/^https?:\/\//,'').split('/').pop()||u,u);
+      loadItem(idx);
+    }else if(u){ stateEl.textContent='打开失败('+u+')'; }
+  }
+
+  /* 排序按钮：按文件名（每次点击切换升/降序）、按时间（加入顺序） */
+  (function(){
+    var rows0=[].slice.call(document.querySelectorAll('#qv-rows .qv-row'));
+    rows0.forEach(function(r,i){ r.setAttribute('data-added',i+1); });
+    var sortBtn=document.getElementById('qv-sortbtn'), sortMenu=document.getElementById('qv-sortby-menu');
+    var byNameAsc=true;
+    sortBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=sortMenu.style.display==='block';
+      sortMenu.style.display=open?'none':'block';
+    });
+    document.addEventListener('click',function(){ sortMenu.style.display='none'; });
+    function renumber(){
+      var list=document.querySelector('#qv-rows > div[data-panel="list"]');
+      var rows=[].slice.call(list.querySelectorAll('.qv-row'));
+      rows.forEach(function(r,i){ r.querySelector('.qv-row-n').textContent=(i+1)+'.'; });
+      items=rows;
+      var curRow=list.querySelector('.qv-row.cur');
+      current=curRow?rows.indexOf(curRow):0;
+      if(current>=items.length)current=0;
+    }
+    [].slice.call(sortMenu.querySelectorAll('[data-sortby]')).forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        sortMenu.style.display='none';
+        var list=document.querySelector('#qv-rows > div[data-panel="list"]');
+        var rows=[].slice.call(list.querySelectorAll('.qv-row'));
+        if(!rows.length)return;
+        if(this.getAttribute('data-sortby')==='name'){
+          rows.sort(function(a,c){
+            var x=a.querySelector('.qv-row-t').textContent,y=c.querySelector('.qv-row-t').textContent;
+            return byNameAsc?x.localeCompare(y,'zh'):y.localeCompare(x,'zh');
+          });
+          byNameAsc=!byNameAsc;
+          stateEl.textContent=byNameAsc?'已按文件名降序':'已按文件名升序';
+        }else{
+          rows.sort(function(a,c){ return (parseInt(a.getAttribute('data-added'),10)||0)-(parseInt(c.getAttribute('data-added'),10)||0); });
+          stateEl.textContent='已按时间排序';
+        }
+        rows.forEach(function(r){ list.appendChild(r); });
+        renumber();
+      });
+    });
+  })();
+
+  /* 子菜单：悬停展开（JS 兜底，避免 CSS 兼容问题） */
+  [].slice.call(document.querySelectorAll('[data-submenu]')).forEach(function(it){
+    var sub=it.querySelector('.qv-sub');
+    it.addEventListener('mouseenter',function(){ sub.style.display='block'; });
+    it.addEventListener('mouseleave',function(){ sub.style.display='none'; });
+  });
+
+  /* 播放控制：速度 / 模式 / 音量 / 全屏 */
+  var playMode='seq';
+  var rateItem=document.getElementById('qv-rate-restore');
+  function setRate(r){
+    if(!video.getAttribute('src'))return;
+    video.playbackRate=Math.max(0.25,Math.min(4,r));
+    stateEl.textContent='播放速度: '+video.playbackRate.toFixed(2)+'x';
+    if(rateItem)rateItem.classList.toggle('is-disabled',video.playbackRate===1);
+  }
+  function setMode(m){
+    playMode=m;
+    var names={one:'单曲播放',loop:'单曲循环',seq:'顺序播放',listloop:'循环播放',shuffle:'随机播放'};
+    stateEl.textContent='播放模式: '+names[m];
+  }
+  video.addEventListener('ended',function(){
+    if(playMode==='one'||playMode==='loop'){ video.currentTime=0; video.play().catch(function(){}); }
+    else if(playMode==='shuffle'){ loadItem(Math.floor(Math.random()*items.length)); }
+    else{ loadItem((current+1)%items.length); }
+  });
+  function stepVol(d){
+    var v=Math.max(0,Math.min(1,vol+d));
+    vol=v; muted=false; video.muted=false; video.volume=v;
+    volFill.style.width=(v*100)+'%'; volThumb.style.left='calc('+(v*100)+'% - 6px)';
+    muteBtn.classList.remove('on');
+    stateEl.textContent='音量: '+Math.round(v*100)+'%';
+  }
+  function gotoTime(){
+    var t=window.prompt('转到时间（秒或 mm:ss），当前 '+fmt(video.currentTime||0)+'：','');
+    if(t==null)return;
+    var sec=parseFloat(t);
+    if(isNaN(sec)&&/^\d+:\d{1,2}(:\d{1,2})?$/.test(t.trim())){
+      sec=t.trim().split(':').reduce(function(a,p){return a*60+parseFloat(p);},0);
+    }
+    if(!isNaN(sec)&&isFinite(video.duration)&&sec<=video.duration){
+      video.currentTime=sec;
+      stateEl.textContent='转到 '+fmt(sec);
+    }else if(!isNaN(sec)){ stateEl.textContent='转到失败: 超出范围'; }
+  }
+  function goFullscreen(){
+    var root=document.getElementById('qvod-app');
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var fn=root.requestFullscreen||root.webkitRequestFullscreen;
+    if(fn){
+      var r=fn.call(root);
+      if(r&&r.catch)r.catch(function(){ stateEl.textContent='全屏失败'; });
+    }else{
+      stateEl.textContent='当前环境不支持全屏';
+    }
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT')return;
+    if(e.code==='Space'){ e.preventDefault(); playBtn.click(); }
+    else if(e.altKey&&e.key==='Enter'){ e.preventDefault(); goFullscreen(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); stepVol(0.1); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); stepVol(-0.1); }
+    else if(!e.ctrlKey&&!e.altKey&&(e.key==='m'||e.key==='M'))muteBtn.click();
+  });
+
+  [].slice.call(document.querySelectorAll('[data-act]')).forEach(function(b){
+    b.addEventListener('click',function(){
+      var a=this.getAttribute('data-act');
+      if(a==='play')playBtn.click();
+      else if(a==='stop')document.getElementById('qv-stop').click();
+      else if(a==='goto')gotoTime();
+      else if(a==='prev')document.getElementById('qv-prev').click();
+      else if(a==='next')document.getElementById('qv-next').click();
+      else if(a==='faster')setRate((video.playbackRate||1)+0.25);
+      else if(a==='slower')setRate((video.playbackRate||1)-0.25);
+      else if(a==='normal')setRate(1);
+      else if(a==='mode-loop')setMode('loop');
+      else if(a==='mode-one')setMode('one');
+      else if(a==='mode-seq')setMode('seq');
+      else if(a==='mode-listloop')setMode('listloop');
+      else if(a==='mode-shuffle')setMode('shuffle');
+      else if(a==='fullscreen')goFullscreen();
+      else if(a==='vol-up')stepVol(0.1);
+      else if(a==='vol-down')stepVol(-0.1);
+      else if(a==='mute')muteBtn.click();
+      else if(a==='open-local')fileInput.click();
+      else if(a==='open-url'){
+        openUrlItem();
+      }
+      else if(a==='toggle-list')document.getElementById('qv-list-toggle').click();
+      else if(a==='exit')document.getElementById('qv-close').click();
+      else if(a==='fav-hulu')loadItem(0);
+      else if(a==='fav-winxp')loadItem(1);
+      else if(a==='about')document.getElementById('qv-about').classList.add('open');
+    });
+  });
+
+  /* 模式按钮：播放模式菜单，圆点标记当前模式 */
+  (function(){
+    var modeBtn=document.getElementById('qv-modebtn'), modeMenu=document.getElementById('qv-mode-menu');
+    var dot='\u25cf ';
+    var opts=[].slice.call(modeMenu.querySelectorAll('[data-mode]'));
+    function refresh(){
+      opts.forEach(function(o){ o.textContent=o.getAttribute('data-mode')===playMode?dot+o.textContent.replace(dot,''):o.textContent.replace(dot,''); });
+    }
+    modeBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      refresh();
+      var open=modeMenu.style.display==='block';
+      modeMenu.style.display=open?'none':'block';
+    });
+    document.addEventListener('click',function(){ modeMenu.style.display='none'; });
+    opts.forEach(function(o){
+      o.addEventListener('click',function(e){
+        e.stopPropagation();
+        modeMenu.style.display='none';
+        setMode(this.getAttribute('data-mode'));
+      });
+    });
+  })();
+
+  /* 分隔条拖拽调整面板宽度 */
+  /* 搜索框：实时过滤播放列表，回车或点放大镜播放第一个匹配项 */
+  (function(){
+    var input=document.getElementById('qv-search-input'), go=document.getElementById('qv-search-go');
+    function applyFilter(){
+      var q=input.value.trim().toLowerCase();
+      var rows=[].slice.call(document.querySelectorAll('#qv-rows .qv-row'));
+      var first=null;
+      rows.forEach(function(r){
+        var hit=!q||r.querySelector('.qv-row-t').textContent.toLowerCase().indexOf(q)>-1;
+        r.classList.toggle('is-hidden',!hit);
+        if(hit&&!first)first=r;
+      });
+      if(!q){ stateEl.textContent='列表已全部显示'; }
+      else if(first){ stateEl.textContent='搜索 "'+input.value.trim()+'"：'+rows.filter(function(r){return !r.classList.contains('is-hidden');}).length+' 个匹配'; }
+      else{ stateEl.textContent='搜索 "'+input.value.trim()+'"：没有匹配项'; }
+      return first;
+    }
+    input.addEventListener('input',applyFilter);
+    function goSearch(){
+      var first=applyFilter();
+      if(first){ var idx=items.indexOf(first); if(idx>-1)loadItem(idx); }
+    }
+    go.addEventListener('click',goSearch);
+    input.addEventListener('keydown',function(e){
+      if(e.key==='Enter')goSearch();
+      if(e.key==='Escape'){ input.value=''; applyFilter(); }
+    });
+  })();
+
+  /* 工具栏：+ 导入文件 / - 删除菜单 / 列表 排序菜单 */
+  (function(){
+    var fileInput=document.getElementById('qv-file-input');
+    document.getElementById('qv-add').addEventListener('click',function(){ fileInput.click(); });
+
+    var removeBtn=document.getElementById('qv-remove'), removeMenu=document.getElementById('qv-remove-menu');
+    removeBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=removeMenu.style.display==='block';
+      removeMenu.style.display=open?'none':'block';
+    });
+    document.addEventListener('click',function(){ removeMenu.style.display='none'; });
+
+    function refreshList(){
+      var list=document.querySelector('#qv-rows > div[data-panel="list"]');
+      var rows=[].slice.call(list.querySelectorAll('.qv-row'));
+      rows.forEach(function(r,i){
+        r.querySelector('.qv-row-n').textContent=(i+1)+'.';
+        bindRow(r,i);
+      });
+      items=rows;
+      var curRow=list.querySelector('.qv-row.cur');
+      current=curRow?rows.indexOf(curRow):0;
+      if(current>=items.length)current=0;
+    }
+    function clearPlayer(){
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      cube.classList.remove('is-hidden');
+      nameEl.textContent=''; timeEl.textContent='';
+      stateEl.textContent='准备就绪'; setPlayingUI(false);
+    }
+    [].slice.call(removeMenu.querySelectorAll('[data-rm]')).forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        removeMenu.style.display='none';
+        var mode=this.getAttribute('data-rm');
+        var targets=[];
+        if(mode==='sel'){
+          var sel=document.querySelector('#qv-rows .qv-row.sel')||document.querySelector('#qv-rows .qv-row.cur');
+          if(sel)targets=[sel];
+        }else if(mode==='bad'){
+          targets=[].slice.call(document.querySelectorAll('#qv-rows .qv-row.qv-row-bad'));
+        }else{
+          targets=[].slice.call(document.querySelectorAll('#qv-rows .qv-row'));
+        }
+        if(!targets.length)return;
+        var curRemoved=targets.indexOf(document.querySelector('#qv-rows .qv-row.cur'))>-1;
+        targets.forEach(function(r){ r.parentNode.removeChild(r); });
+        refreshList();
+        if(!items.length){ clearPlayer(); }
+        else if(curRemoved){ loadItem(current); }
+      });
+    });
+
+    var listBtn=document.getElementById('qv-listbtn2'), sortMenu=document.getElementById('qv-sort-menu');
+    listBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=sortMenu.style.display==='block';
+      sortMenu.style.display=open?'none':'block';
+    });
+    document.addEventListener('click',function(){ sortMenu.style.display='none'; });
+    [].slice.call(sortMenu.querySelectorAll('[data-sort]')).forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        sortMenu.style.display='none';
+        var mode=this.getAttribute('data-sort');
+        var list=document.querySelector('#qv-rows > div[data-panel="list"]');
+        var rows=[].slice.call(list.querySelectorAll('.qv-row'));
+        if(!rows.length)return;
+        if(mode==='asc'||mode==='desc'){
+          rows.sort(function(a,c){
+            var x=a.querySelector('.qv-row-t').textContent,y=c.querySelector('.qv-row-t').textContent;
+            return mode==='asc'?x.localeCompare(y,'zh'):y.localeCompare(x,'zh');
+          });
+        }else{
+          for(var i=rows.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=rows[i]; rows[i]=rows[j]; rows[j]=t; }
+        }
+        rows.forEach(function(r){ list.appendChild(r); });
+        refreshList();
+        stateEl.textContent=mode==='asc'?'列表已按名称升序':mode==='desc'?'列表已按名称降序':'列表已随机打乱';
+      });
+    });
+  })();
+
+  var splitDrag=null;
+  split.addEventListener('pointerdown',function(e){
+    splitDrag={x:e.clientX,w:listPanel.getBoundingClientRect().width};
+    split.setPointerCapture&&split.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!splitDrag)return;
+    var w=Math.max(120,Math.min(420,splitDrag.w+(splitDrag.x-e.clientX)));
+    listPanel.style.width=w+'px';
+    split.style.right=(w-3)+'px';
+    document.querySelector('.qv-video').style.right=(w+4)+'px';
+    document.querySelector('.qv-info').style.right=(w+4)+'px';
+  });
+  window.addEventListener('pointerup',function(){ splitDrag=null; });
+
+  /* 与主站桌面窗口按钮联动 */
+  /* 关于快播对话框 */
+  document.getElementById('qv-about-close').addEventListener('click',function(){ document.getElementById('qv-about').classList.remove('open'); });
+  document.getElementById('qv-about-ok').addEventListener('click',function(){ document.getElementById('qv-about').classList.remove('open'); });
+  document.getElementById('qv-about').addEventListener('click',function(e){ if(e.target===this)this.classList.remove('open'); });
+  document.getElementById('qv-close').addEventListener('click',function(){
+    if(window.parent!==window)window.parent.postMessage({source:'qvod',action:'close'},'*');
+  });
+  document.getElementById('qv-min').addEventListener('click',function(){
+    if(window.parent!==window)window.parent.postMessage({source:'qvod',action:'minimize'},'*');
+  });
+  document.getElementById('qv-max').addEventListener('click',function(){
+    if(window.parent!==window)window.parent.postMessage({source:'qvod',action:'maximize'},'*');
+  });
+  document.getElementById('qv-library').addEventListener('click',function(){
+    stateEl.textContent='我的媒体库';
+  });
+
+  /* 初始状态：空闲，等待选择视频 */
+  setPlayingUI(false);
+})();
+</script>
+</body>
+</html>
